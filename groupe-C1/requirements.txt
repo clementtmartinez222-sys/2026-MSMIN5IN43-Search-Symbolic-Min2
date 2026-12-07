@@ -1,6 +1,7 @@
-numpy
+﻿numpy
 scipy
 pandas
 matplotlib
 pytest
 jupyter
+python-pptx

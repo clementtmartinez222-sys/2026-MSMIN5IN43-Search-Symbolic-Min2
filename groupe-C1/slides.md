@@ -1,4 +1,6 @@
-﻿# Plan de soutenance — C1
+﻿Ce plan correspond au diaporama `slides.pptx`, généré avec `python src/create_slides.py`.
+
+# Plan de soutenance — C1
 
 1. **Question** — pourquoi une méthode change de performance d'une instance à l'autre ?
 2. **Banc d'essai** — cinq fonctions continues, TSP-15 et QAP-15 ; instances synthétiques à graine fixe.
