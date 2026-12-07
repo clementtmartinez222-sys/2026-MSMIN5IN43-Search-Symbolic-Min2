@@ -66,9 +66,12 @@ def calc_fdc(points, fitness, optimum, metric="euclidean"):
         return np.nan
     dists = np.linalg.norm(points - optimum, axis=1) if metric == "euclidean" else np.mean(points != optimum, axis=1)
     if np.std(fitness) < 1e-12 or np.std(dists) < 1e-12:
-        return 0.0
-    r, _ = pearsonr(fitness, dists)
-    return float(r)
+        fdc = 0.0
+    else:
+        fdc = float(np.corrcoef(fitness, dists)[0, 1])
+        if np.isnan(fdc):
+            fdc = 0.0
+    return fdc
 
 def analyze_problem(prob, n_samples=1500, n_walk=800, seed=42):
     rng = np.random.default_rng(seed)

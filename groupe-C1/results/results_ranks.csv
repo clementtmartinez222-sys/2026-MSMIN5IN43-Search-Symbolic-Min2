@@ -1,0 +1,8 @@
+Problem,RandomSearch,HillClimbing,SimulatedAnnealing,GeneticAlgorithm,DE_or_Tabu
+Sphere,5.0,3.0,4.0,2.0,1.0
+Rosenbrock,5.0,1.0,4.0,3.0,2.0
+Rastrigin,5.0,3.0,1.0,2.0,4.0
+Schwefel,5.0,3.0,1.0,2.0,4.0
+Step,5.0,2.5,2.5,2.5,2.5
+TSP_25,5.0,1.5,1.5,3.0,4.0
+QAP_15,5.0,1.0,3.0,4.0,2.0

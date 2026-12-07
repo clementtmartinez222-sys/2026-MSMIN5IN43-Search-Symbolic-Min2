@@ -1,0 +1,8 @@
+Problem,Mode,r1,Dispersion,InfoContent,Neutrality,FDC
+Sphere,continuous,0.9473,0.7292,0.5854,0.0238,0.9948
+Rosenbrock,continuous,0.9478,0.7827,0.5714,0.025,0.8541
+Rastrigin,continuous,0.5652,0.8132,0.4887,0.0125,0.7074
+Schwefel,continuous,0.4715,1.0208,0.4466,0.0063,0.2864
+Step,continuous,0.9137,0.7344,0.6222,0.0375,0.9738
+TSP_25,permutation,0.9117,1.0,0.6805,0.0451,
+QAP_15,permutation,0.727,1.0004,0.4566,0.0063,

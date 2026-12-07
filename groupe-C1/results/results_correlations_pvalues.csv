@@ -1,0 +1,5 @@
+,RandomSearch,HillClimbing,SimulatedAnnealing,GeneticAlgorithm,DE_or_Tabu
+r1,,0.3588,0.0103,0.542,0.0732
+Dispersion,,0.7795,0.1543,0.6283,0.1722
+InfoContent,,0.7487,0.554,0.7181,0.8733
+Neutrality,,0.6104,0.6497,0.655,0.92

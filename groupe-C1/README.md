@@ -16,7 +16,7 @@
 
 Le projet est structuré dans le répertoire `groupe-C1/` autour de quatre modules principaux :
 
-- **`src/benchmarks.py`** : définit les 7 problèmes d'optimisation (Sphere, Rosenbrock, Rastrigin, Ackley, Schwefel, TSP et QAP) et les encapsule dans un compteur strict (`TrackedProblem`) qui lève une exception `BudgetExhausted` dès que `MAX_EVALUATIONS` est atteint.
+- **`src/benchmarks.py`** : définit les 7 problèmes d'optimisation (Sphere, Rosenbrock, Rastrigin, Ackley, Schwefel, TSP et QAP) et les encapsule dans un compteur strict (`Problem`) qui lève une exception `BudgetExceeded` dès que `MAX_EVALUATIONS` est atteint.
 - **`src/landscape.py`** : sonde chaque problème par marches aléatoires et échantillonnage uniforme pour extraire les 4 indicateurs FLA : l'autocorrélation au pas 1 ($r_1$), la métrique de dispersion ($DM$), le contenu en information ($H(\varepsilon)$) et la corrélation fitness-distance ($FDC$).
 - **`src/algorithms.py`** : implémente nos 5 métaheuristiques sous budget contraint (*Random Search*, *Hill Climbing*, *Simulated Annealing*, *Genetic Algorithm* et *Differential Evolution* / *Recherche Tabou*).
 - **`src/run_project.py`** : orchestre l'ensemble des exécutions sur plusieurs graines aléatoires (*seeds*), calcule les rangs moyens, évalue les corrélations de Spearman entre indicateurs et performances, et génère les tableaux `.csv` et figures `.png` dans `results/`.
