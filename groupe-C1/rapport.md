@@ -4,6 +4,8 @@
 
 Nous examinons si les indicateurs de structure du paysage sont associés aux rangs relatifs de métaheuristiques. Le banc comprend Sphere, Rosenbrock, Rastrigin, Ackley, Schwefel, TSP-15 et QAP-15. Les indicateurs sont `r1`, dispersion, contenu en information, neutralité et FDC. Cinq stratégies sont comparées : recherche aléatoire (RS), hill climbing (HC), recuit simulé (SA), algorithme génétique (GA) et spécialiste DE/Tabou. Le protocole utilise 10 répétitions et 5 000 évaluations par exécution ; les graines sont dans `results/results_runs.csv`.
 
+Chaque meilleure solution est vérifiée indépendamment : faisabilité (bornes ou permutation) et recalcul de la fonction objectif sans appeler la fonction du solveur. Solution, fitness et nombre d'évaluations sont enregistrés pour chaque répétition.
+
 ## Résultats
 
 Rangs calculés à partir des médianes de fitness (1 = meilleur, égalités en rang moyen) :
@@ -28,4 +30,4 @@ Les résultats confirment que le meilleur algorithme dépend de l'instance, mais
 
 ## Fichiers et reproductibilité
 
-`results/` contient les données par répétition, médianes, rangs, indicateurs, corrélations et figures. Pour reproduire depuis `groupe-C1/` : `python src/run_project.py`. Les tests sont disponibles avec `python -m pytest tests -q`.
+`results/` contient les solutions vérifiées par répétition, médianes, rangs, indicateurs, corrélations et figures. `slides.pptx` est généré par `python src/create_slides.py`. Pour reproduire depuis `groupe-C1/` : `python src/run_project.py`. Les tests sont disponibles avec `python -m pytest tests -q`.

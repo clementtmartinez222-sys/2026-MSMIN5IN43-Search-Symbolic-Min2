@@ -19,9 +19,11 @@ Python 3.10 ou plus récent est nécessaire.
 - `src/landscape.py` : autocorrélation au pas 1 (`r1`), dispersion (`DM`), contenu en information, neutralité et corrélation fitness-distance (`FDC`). Le FDC n'est pas défini pour les instances combinatoires, car leur optimum global n'est pas fourni.
 - `src/algorithms.py` : recherche aléatoire, hill climbing, recuit simulé, algorithme génétique, et spécialiste DE (continu) / recherche tabou (permutations).
 - `src/run_project.py` : indicateurs, répétitions, rangs, corrélations, tableaux CSV et figures PNG.
+- `src/verifier.py` : vérification indépendante des contraintes et recalcul des fitness, sans appeler les fonctions objectif des solveurs.
+- `src/create_slides.py` : génération du diaporama PowerPoint à partir des résultats.
 - `tests/` : vérifications du budget, du déterminisme, des permutations et d'un paysage plat.
 - `notebooks/exploration_fla.ipynb` : lecture et exploration visuelle des résultats.
-- `rapport.md` et `slides.md` : supports de synthèse expérimentale.
+- `rapport.md`, `slides.md` et `slides.pptx` : rapport et supports de soutenance.
 
 Le budget d'évaluations s'applique aux appels faits par les algorithmes. Les sondages servant aux indicateurs sont comptés séparément et leur taille est fixée dans `landscape.py`.
 
@@ -36,6 +38,7 @@ python -m venv .venv
 python -m pip install -r groupe-C1/requirements.txt
 cd groupe-C1
 python src/run_project.py
+python src/create_slides.py
 ```
 
 Par défaut, le pipeline effectue 10 répétitions de chaque couple algorithme-problème, avec un budget de 5 000 évaluations par exécution. Pour un lancement court :
@@ -54,7 +57,7 @@ python -m pytest tests -q
 
 Le pipeline crée `results/` (ou le dossier donné par `--out`) avec :
 
-- `results_runs.csv` : une ligne par exécution, avec graine, fitness finale et nombre d'évaluations ;
+- `results_runs.csv` : une ligne par exécution, avec graine, solution, fitness et nombre d'évaluations ;
 - `results_medians.csv` et `results_ranks.csv` : médianes et rangs par problème ;
 - `results_landscapes.csv` : indicateurs calculés par problème ;
 - `results_correlations.csv` et `results_correlations_pvalues.csv` : corrélations de Spearman et p-values ;
