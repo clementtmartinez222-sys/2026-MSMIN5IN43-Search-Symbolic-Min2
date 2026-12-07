@@ -80,9 +80,9 @@ def test_failure_mode_flat_landscape():
     )
     metrics = analyze_problem(flat_prob)
     assert isinstance(metrics, dict)
-    for k, v in metrics.items():
-        if k != "FDC":
-            assert np.isfinite(v), f"L'indicateur {k} n'est pas fini sur un paysage plat"
+    for key in ("r1", "Dispersion", "InfoContent", "Neutrality"):
+        assert np.isfinite(metrics[key]), f"Indicateur {key} non fini sur un paysage plat"
+    assert np.isnan(metrics["FDC"])  # Pas d'optimum fourni pour ce probleme synthetique.
 
 
 def test_failure_mode_minimal_budget():
