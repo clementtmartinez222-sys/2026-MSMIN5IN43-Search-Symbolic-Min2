@@ -9,6 +9,7 @@ sys.path.insert(0, str(SRC_DIR))
 from benchmarks import get_benchmarks, Problem, BudgetExhausted
 from landscape import analyze_problem
 from algorithms import ALGO_REGISTRY
+from verifier import verify_solution, recompute_fitness, SolutionVerificationError
 
 
 def test_budget_strictly_respected():
@@ -93,3 +94,24 @@ def test_failure_mode_minimal_budget():
         best = algo_fn(prob, seed=7)
         assert prob.evals <= 1
         assert np.isfinite(best)
+
+def test_independent_verifier_checks_each_benchmark():
+    for prob in get_benchmarks(dim_cont=4, max_evals=20):
+        candidate = np.zeros(prob.dim) if prob.mode == "continuous" else np.arange(prob.dim)
+        reported = prob.raw_func(candidate)
+        prob.raw_func = lambda _: pytest.fail("Verifier must not call the optimizer objective")
+        assert verify_solution(prob, candidate, reported) == pytest.approx(reported)
+
+
+def test_independent_verifier_rejects_invalid_candidate_and_score():
+    problems = get_benchmarks(dim_cont=4, max_evals=20)
+    sphere = problems[0]
+    with pytest.raises(SolutionVerificationError):
+        recompute_fitness(sphere, np.full(sphere.dim, 100.0))
+    with pytest.raises(SolutionVerificationError):
+        verify_solution(sphere, np.zeros(sphere.dim), 1.0)
+
+    tsp = next(prob for prob in problems if prob.name == "TSP_15")
+    invalid_route = np.zeros(tsp.dim, dtype=int)
+    with pytest.raises(SolutionVerificationError):
+        recompute_fitness(tsp, invalid_route)

@@ -17,11 +17,14 @@ class Problem:
         self.max_evals = max_evals
         self.evals = 0
         self.best_val = np.inf
+        self.best_solution = None
+        self.metadata = {}
         self.history = []        
 
     def reset(self):
         self.evals = 0
         self.best_val = np.inf
+        self.best_solution = None
         self.history = []
 
     def __call__(self, x):
@@ -31,6 +34,7 @@ class Problem:
         self.evals += 1
         if val < self.best_val:
             self.best_val = val
+            self.best_solution = np.array(x, copy=True)
         if self.evals % 50 == 0 or self.evals == 1:
             self.history.append((self.evals, self.best_val))
         return val
@@ -81,6 +85,7 @@ def get_benchmarks(dim_cont=10, max_evals=5000):
         "TSP_15", lambda p, d=dist_tsp: np.sum(d[p, np.roll(p, -1)]),
         "permutation", n_tsp, max_evals=max_evals
     ))
+    problems[-1].metadata = {"cities": cities.copy()}
     #QAP
 
     n_qap = 15
@@ -93,4 +98,5 @@ def get_benchmarks(dim_cont=10, max_evals=5000):
         "permutation", n_qap, max_evals=max_evals
     ))
 
+    problems[-1].metadata = {"flow": flow.copy(), "distance": dist_qap.copy()}
     return problems

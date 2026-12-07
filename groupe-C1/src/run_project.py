@@ -1,5 +1,6 @@
 ﻿"""Reproducible landscape and algorithm comparison pipeline."""
 from argparse import ArgumentParser
+import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -9,6 +10,7 @@ from scipy.stats import spearmanr
 from benchmarks import get_benchmarks
 from landscape import analyze_problem
 from algorithms import ALGO_REGISTRY
+from verifier import verify_solution
 
 
 def generate_visualizations(df_land: pd.DataFrame, df_ranks: pd.DataFrame, out_dir: Path) -> None:
@@ -93,10 +95,15 @@ def main(n_runs: int = 10, max_evals: int = 5000, out_dir: Path | None = None) -
                 seed = 1000 + 100 * problem_index + run
                 problem.reset()
                 best = algo_fn(problem, seed=seed)
+                solution = problem.best_solution
+                if solution is None:
+                    raise RuntimeError(f"{algo_name} returned no candidate for {problem.name}.")
+                verify_solution(problem, solution, best)
                 scores.append(best)
                 run_records.append({"Problem": problem.name, "Algorithm": algo_name,
                                     "Run": run + 1, "Seed": seed, "BestFitness": best,
-                                    "Evaluations": problem.evals})
+                                    "Evaluations": problem.evals,
+                                    "BestSolution": json.dumps(solution.tolist())})
             row[algo_name] = float(np.median(scores))
         performance.append(row)
 
