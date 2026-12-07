@@ -30,3 +30,10 @@ data/raw/
 *.edf
 *.dat
 *.hea
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+.pytest_cache/
