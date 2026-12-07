@@ -4,7 +4,7 @@
 
 | Membre | Contribution principale |
 |---|---|
-| Clément MARTINEZ | Arnaud MANIGANDAGOPAL |
+| MARTINEZ | MANIGANDAGOPAL |
 
 ## Sujet
 
