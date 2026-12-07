@@ -10,6 +10,7 @@ from benchmarks import get_benchmarks, Problem, BudgetExhausted
 from landscape import analyze_problem
 from algorithms import ALGO_REGISTRY
 from verifier import verify_solution, recompute_fitness, SolutionVerificationError
+from run_project import rank_fitness
 
 
 def test_budget_strictly_respected():
@@ -115,3 +116,10 @@ def test_independent_verifier_rejects_invalid_candidate_and_score():
     invalid_route = np.zeros(tsp.dim, dtype=int)
     with pytest.raises(SolutionVerificationError):
         recompute_fitness(tsp, invalid_route)
+
+def test_near_equal_fitness_values_receive_average_tied_rank():
+    values = np.array([312.9988107534861, 312.9988107534861,
+                       312.9988107534861, 312.99881075348617, 529.355])
+    ranks = rank_fitness(values)
+    assert np.allclose(ranks[:4], 2.5)
+    assert ranks[4] == 5.0

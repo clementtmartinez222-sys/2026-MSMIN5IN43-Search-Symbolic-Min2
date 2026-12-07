@@ -13,6 +13,25 @@ from algorithms import ALGO_REGISTRY
 from verifier import verify_solution
 
 
+def rank_fitness(values, *, rtol: float = 1e-12, atol: float = 1e-12) -> np.ndarray:
+    """Rank minimization scores, averaging ranks for numerically tied values."""
+    scores = np.asarray(values, dtype=float)
+    if scores.ndim != 1 or not np.all(np.isfinite(scores)):
+        raise ValueError("Ranking requires a one-dimensional array of finite scores.")
+    order = np.argsort(scores, kind="stable")
+    ranks = np.empty(len(scores), dtype=float)
+    start = 0
+    while start < len(scores):
+        end = start + 1
+        while end < len(scores) and np.isclose(
+            scores[order[start]], scores[order[end]], rtol=rtol, atol=atol
+        ):
+            end += 1
+        average_rank = ((start + 1) + end) / 2.0
+        ranks[order[start:end]] = average_rank
+        start = end
+    return ranks
+
 def generate_visualizations(df_land: pd.DataFrame, df_ranks: pd.DataFrame, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     x = np.linspace(-5.12, 5.12, 100)
@@ -110,8 +129,13 @@ def main(n_runs: int = 10, max_evals: int = 5000, out_dir: Path | None = None) -
     pd.DataFrame(run_records).to_csv(out_dir / "results_runs.csv", index=False)
     df_perf = pd.DataFrame(performance).set_index("Problem")
     df_perf.to_csv(out_dir / "results_medians.csv")
-    df_ranks = df_perf.rank(axis=1, method="average")
+    df_ranks = pd.DataFrame(
+        [rank_fitness(row) for row in df_perf.to_numpy()],
+        index=df_perf.index,
+        columns=df_perf.columns,
+    )
     df_ranks.to_csv(out_dir / "results_ranks.csv")
+    print("Near-equal scores are tied using rtol=1e-12 and atol=1e-12.")
     print("\nRangs moyens (1 = meilleur)")
     print(df_ranks.round(2))
 
