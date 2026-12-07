@@ -1,6 +1,3 @@
-# Données et Instances de Test
+﻿# Données et instances
 
-Ce projet n'utilise aucun fichier de données externe volumineux.
-
-- **Problèmes continus** (`Sphere`, `Rosenbrock`, `Rastrigin`, `Ackley`, `Schwefel`) : définis analytiquement en dimension $D = 10$ dans `src/benchmarks.py`.
-- **Problèmes combinatoires** (`TSP` et `QAP`) : les matrices de distances (coordonnées euclidiennes de $N = 15$ villes) et de flux/distances ($N = 12$ installations) sont générées synthétiquement de manière déterministe via `numpy.random.default_rng(seed)` afin de garantir une reproductibilité totale sans dépendre de fichiers binaires.
+Aucun jeu de données externe n'est requis. Les fonctions Sphere, Rosenbrock, Rastrigin, Ackley et Schwefel sont définies analytiquement en dimension 10 par défaut. Le TSP à 15 villes utilise des coordonnées synthétiques et le QAP à 15 éléments des matrices synthétiques. Leur génération est déterministe (graine 42 dans `src/benchmarks.py`), donc les instances sont reproductibles sans fichiers binaires.

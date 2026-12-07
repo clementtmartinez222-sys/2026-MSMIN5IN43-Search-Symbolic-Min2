@@ -1,93 +1,101 @@
-# Nom du projet
+﻿# Paysages d'optimisation : caractériser, visualiser, prédire
 
-## Groupe
+## Groupe et sujet
 
 | Membre | Contribution principale |
 |---|---|
-| MARTINEZ | MANIGANDAGOPAL |
+| Clément Martinez | Benchmarks et métaheuristiques |
+| Arnaud Manigand | Indicateurs et pipeline expérimental |
 
-## Sujet
+**Catalogue :** C1 — Paysages d'optimisation.
 
-- **Identifiant du catalogue :** C1
-- **Problématique :** C1 — Paysages d'optimisation : caractériser, visualiser, prédire la performance
-- **MVP :** Un pipeline reproductible en Python qui évalue 7 problèmes de référence à travers 4 indicateurs de paysage de fitness, compare 5 métaheuristiques sous un budget fixe de 5 000 évaluations, et quantifie le lien entre la structure du paysage et le classement des algorithmes via des corrélations de rang de Spearman.
+Le projet mesure des propriétés de paysages de fitness puis compare cinq stratégies sous le même budget d'évaluations. L'objectif est d'examiner si les indicateurs sont associés aux rangs observés, et de documenter les cas où ils ne prédisent pas bien.
 
-## Architecture
+## Contenu
 
-Le projet est structuré dans le répertoire `groupe-C1/` autour de quatre modules principaux :
+Python 3.10 ou plus récent est nécessaire.
 
-- **`src/benchmarks.py`** : définit les 7 problèmes d'optimisation (Sphere, Rosenbrock, Rastrigin, Ackley, Schwefel, TSP et QAP) et les encapsule dans un compteur strict (`Problem`) qui lève une exception `BudgetExceeded` dès que `MAX_EVALUATIONS` est atteint.
-- **`src/landscape.py`** : sonde chaque problème par marches aléatoires et échantillonnage uniforme pour extraire les 4 indicateurs FLA : l'autocorrélation au pas 1 ($r_1$), la métrique de dispersion ($DM$), le contenu en information ($H(\varepsilon)$) et la corrélation fitness-distance ($FDC$).
-- **`src/algorithms.py`** : implémente nos 5 métaheuristiques sous budget contraint (*Random Search*, *Hill Climbing*, *Simulated Annealing*, *Genetic Algorithm* et *Differential Evolution* / *Recherche Tabou*).
-- **`src/run_project.py`** : orchestre l'ensemble des exécutions sur plusieurs graines aléatoires (*seeds*), calcule les rangs moyens, évalue les corrélations de Spearman entre indicateurs et performances, et génère les tableaux `.csv` et figures `.png` dans `results/`.
+- `src/benchmarks.py` : Sphere, Rosenbrock, Rastrigin, Ackley, Schwefel, TSP à 15 villes et QAP à 15 éléments. Les instances combinatoires sont générées avec une graine fixe.
+- `src/landscape.py` : autocorrélation au pas 1 (`r1`), dispersion (`DM`), contenu en information, neutralité et corrélation fitness-distance (`FDC`). Le FDC n'est pas défini pour les instances combinatoires, car leur optimum global n'est pas fourni.
+- `src/algorithms.py` : recherche aléatoire, hill climbing, recuit simulé, algorithme génétique, et spécialiste DE (continu) / recherche tabou (permutations).
+- `src/run_project.py` : indicateurs, répétitions, rangs, corrélations, tableaux CSV et figures PNG.
+- `tests/` : vérifications du budget, du déterminisme, des permutations et d'un paysage plat.
+- `notebooks/exploration_fla.ipynb` : lecture et exploration visuelle des résultats.
+- `rapport.md` et `slides.md` : supports de synthèse expérimentale.
 
-## Installation
+Le budget d'évaluations s'applique aux appels faits par les algorithmes. Les sondages servant aux indicateurs sont comptés séparément et leur taille est fixée dans `landscape.py`.
+
+## Installation et lancement
+
+Depuis la racine du dépôt :
 
 ```bash
-git clone <https://github.com/jsboigeEPF/2026-MSMIN5IN43-Search-Symbolic-Min2.git>
-cd 2026-MSMIN5IN43-Search-Symbolic-Min2
-
-# Créer et activer un environnement virtuel
 python -m venv .venv
-source .venv/bin/activate 
-
-# Installer les dépendances
-pip install -r groupe-C1/requirements.txt
-
-# Configurer les variables d'environnement locales
-cp groupe-C1/.env.example groupe-C1/.env
+# Windows : .venv\Scripts\Activate.ps1
+# macOS/Linux : source .venv/bin/activate
+python -m pip install -r groupe-C1/requirements.txt
+cd groupe-C1
+python src/run_project.py
 ```
 
-Figez les versions dans un fichier de dépendances ou un lockfile adapté à votre écosystème. Copiez `.env.example` vers `.env`, puis renseignez localement les valeurs. Ne commitez jamais `.env`.
-
-## Utilisation
+Par défaut, le pipeline effectue 10 répétitions de chaque couple algorithme-problème, avec un budget de 5 000 évaluations par exécution. Pour un lancement court :
 
 ```bash
-#mkdir -p groupe-C1/results
-#cd groupe-C1/results
-#python ../src/run_project.py
+python src/run_project.py --runs 2 --budget 500 --out results-demo
 ```
 
-## Tests
+Pour lancer les tests depuis `groupe-C1` :
 
 ```bash
-#pytest groupe-C1/tests/ -v
+python -m pytest tests -q
 ```
 
-Indiquez les résultats obtenus et les cas d'échec couverts.
+## Sorties
 
-## Résultats et évaluation
+Le pipeline crée `results/` (ou le dossier donné par `--out`) avec :
 
-Baseline : La recherche aléatoire pure (Random Search, RS) sert de baseline pour mesurer le gain réel apporté par l'exploitation de la structure du paysage.
+- `results_runs.csv` : une ligne par exécution, avec graine, fitness finale et nombre d'évaluations ;
+- `results_medians.csv` et `results_ranks.csv` : médianes et rangs par problème ;
+- `results_landscapes.csv` : indicateurs calculés par problème ;
+- `results_correlations.csv` et `results_correlations_pvalues.csv` : corrélations de Spearman et p-values ;
+- quatre figures PNG : surfaces 3D, carte des rangs, dispersion versus rang du GA et coupes 1D.
 
-Protocole : Dimension $D = 10$ pour les fonctions continues, $N = 15$ villes pour le TSP et $N = 12$ installations pour le QAP. Chaque paire (algorithme, problème) est évaluée sur 10 répétitions (graines distinctes) avec un budget maximal de 5 000 évaluations.
 
-Métriques : Meilleure fitness obtenue, rang moyen de chaque algorithme par problème (de 1 à 5) et corrélation de rang de Spearman ($\rho$) entre les indicateurs FLA et les rangs des algorithmes.
+## Résultats du protocole par défaut
 
-Interprétation : Sur les paysages lisses et unimodaux (Sphere, Rosenbrock), l'autocorrélation est proche de $1$ ($r_1 \approx 0.99$) et les méthodes d'exploitation locale (Hill Climbing, DE) dominent largement la baseline RS. À l'inverse, sur les paysages très multimodaux (Rastrigin, Schwefel, Ackley), la hausse de l'entropie $H(\varepsilon)$ et de la dispersion $DM$ pénalise fortement le Hill Climbing qui se retrouve piégé dans des optima locaux, au profit des approches à population (DE, GA) et du Recuit Simulé (SA).
+Résultats calculés avec 10 répétitions et 5 000 évaluations par exécution. Le tableau donne les rangs par problème (1 = meilleur, égalités en rang moyen) ; les fitness médianes et résultats par répétition figurent dans les CSV.
 
-Cas défavorables : Sur Rosenbrock, bien que l'autocorrélation locale $r_1$ soit élevée, la présence d'une vallée étroite et incurvée ralentit fortement le Hill Climbing par rapport à DE, montrant qu'un indicateur local seul ne suffit pas à capturer l'anisotropie du paysage. De même, sur le QAP, la forte rugosité du voisinage réduit l'écart de performance entre la recherche tabou et le recuit simulé sous un budget court.
+| Problème | RS | HC | SA | GA | DE/Tabou |
+|---|---:|---:|---:|---:|---:|
+| Sphere | 5 | 3 | 4 | 2 | 1 |
+| Rosenbrock | 5 | 3 | 4 | 1 | 2 |
+| Rastrigin | 5 | 3 | 1 | 2 | 4 |
+| Ackley | 5 | 4 | 2 | 1 | 3 |
+| Schwefel | 5 | 3 | 1 | 2 | 4 |
+| TSP-15 | 5 | 2 | 2 | 2 | 4 |
+| QAP-15 | 5 | 1 | 3 | 4 | 2 |
 
-## Limites et plan B
+Le gagnant varie selon le problème : DE domine Sphere, le GA Rosenbrock et Ackley, SA Rastrigin et Schwefel, et Hill Climbing QAP. Sur TSP, quatre méthodes partagent le rang 2 et obtiennent la même médiane, ce qui montre une limite de discrimination de cette instance et de ce budget. La recherche aléatoire est dernière partout ; sa corrélation de rang est donc indéfinie (rang constant).
 
-Limites connues : Le calcul de la corrélation fitness-distance ($FDC$) suppose de connaître l'optimum global (ou une excellente approximation) à l'avance, ce qui n'est pas réaliste sur un problème boîte noire inconnu. De plus, l'échantillonnage nécessaire au calcul des indicateurs FLA consomme des évaluations qui, en conditions réelles, devraient être déduites du budget total alloué au solveur.Coût et dépendances : Aucune API payante ni ressource externe n'est requise ; l'ensemble des calculs tourne localement sur CPU via numpy, scipy, pandas et matplotlib.Plan B : En cas de contrainte de temps lors de la présentation, les résultats pré-calculés sauvegardés dans groupe-C1/results/*.csv permettent d'afficher immédiatement tous les tableaux et graphiques depuis le notebook notebooks/exploration_fla.ipynb, ou de relancer une démonstration allégée en réduisant N_REPETITIONS=2 et MAX_EVALUATIONS=1000 dans .env.
+Parmi les corrélations définies, Spearman associe FDC au rang de SA (rho = 0,949, p = 0,0138) et de DE/Tabou (rho = -0,975, p = 0,0048), sur cinq problèmes continus seulement. Cela ne suffit pas à établir une règle de prédiction : l'échantillon est minuscule, les indicateurs sont calculés une seule fois par instance, et les p-values ne corrigent pas les comparaisons multiples. Voir les CSV et figures dans `results/`.
 
-## Répartition du travail
+## Protocole et interprétation
 
-MARTINEZ : Conception et implémentation du banc de test et du mécanisme de contrôle strict du budget (src/benchmarks.py), ainsi que développement des 5 métaheuristiques pour les espaces continus et combinatoires (src/algorithms.py).
+Les fonctions continues sont en dimension 10. Les algorithmes reçoivent le même nombre maximal d'appels à la fonction objectif, et chaque répétition utilise une graine enregistrée dans `results_runs.csv`. Les rangs sont calculés à partir des médianes par problème (rang 1 = meilleure fitness, objectif de minimisation).
 
-MANIGANDAGOPAL : Implémentation des 4 indicateurs d'analyse de paysage de fitness (src/landscape.py) et développement du pipeline expérimental principal, des statistiques de corrélation et de la génération des figures (src/run_project.py).
+Les corrélations sont calculées entre l'indicateur d'un problème et le rang de chaque méthode sur les problèmes disponibles. Il n'y a que sept problèmes (et cinq valeurs définies pour FDC) : ces corrélations sont exploratoires, sensibles à chaque instance et ne suffisent pas à établir une règle générale de sélection d'algorithme. Les p-values sont fournies comme repères, sans prétendre corriger les comparaisons multiples ni remplacer une validation sur davantage d'instances.
 
-## Licence et références
+Le spécialiste `DE_or_Tabu` change de méthode selon le type de domaine ; ses résultats ne doivent donc pas être interprétés comme ceux d'un algorithme unique. L'échantillonnage des indicateurs n'est pas soustrait au budget du solveur. Cette différence doit être gardée à l'esprit dans l'interprétation.
 
-Licence : Code développé dans le cadre du cours MSMIN5IN43 — Métaheuristiques et calcul évolutionnaire (EPF), sous licence MIT. Les instances de problèmes combinatoires (TSP, QAP) sont générées synthétiquement de manière déterministe via numpy.random.
+Le rapport final doit présenter les résultats mesurés, les paramètres, les tendances observées, ainsi que les contre-exemples. Il faut éviter d'affirmer qu'un indicateur prédit la performance si les données ne le montrent pas clairement.
 
-Références :
+Contribution de l’assistant de code : aide à compléter le pipeline, les tests et la documentation. Les membres du groupe doivent relire et valider ces changements avant livraison.
 
-Weinberger, E. (1990). Correlated and uncorrelated fitness landscapes and how to tell the difference. Biological Cybernetics, 63(5), 325–336.
+## Références
 
-Vassilev, V. K., Fogarty, T. C., & Miller, J. F. (2000). Information characteristics and the structure of landscapes. Evolutionary Computation, 8(1), 31–60.
-
-Lunacek, M., & Whitley, D. (2006). The dispersion metric and the CMA evolution strategy. Proceedings of GECCO, 477–484.
-
-Jones, T., & Forrest, S. (1995). Fitness distance correlation as a measure of problem difficulty for genetic algorithms. Proceedings of ICGA, 184–192.
+- Pitzer, E., & Affenzeller, M. (2012). “A Comprehensive Survey on Fitness Landscape Analysis.” *Recent Advances in Intelligent Engineering Systems*.
+- Muñoz, M. A., Kirley, M., & Halgamuge, S. K. (2015). “A meta-learning prediction model of algorithm performance.” *Information Sciences*.
+- Weinberger, E. (1990). “Correlated and uncorrelated fitness landscapes and how to tell the difference.” *Biological Cybernetics*, 63(5), 325–336.
+- Vassilev, V. K., Fogarty, T. C., & Miller, J. F. (2000). “Information characteristics and the structure of landscapes.” *Evolutionary Computation*, 8(1), 31–60.
+- Lunacek, M., & Whitley, D. (2006). “The dispersion metric and the CMA evolution strategy.” *GECCO*, 477–484.
+- Jones, T., & Forrest, S. (1995). “Fitness distance correlation as a measure of problem difficulty for genetic algorithms.” *ICGA*, 184–192.
