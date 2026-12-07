@@ -130,7 +130,7 @@ if rank_path.exists():
                     run.font.size = Pt(10 if i else 9)
                     run.font.bold = i == 0 or j == 0
                     run.font.color.rgb = WHITE if i == 0 else INK
-card(slide, 9.35, 1.7, 3.25, 4.05, "Gagnants observés", "DE · Sphere\nGA · Rosenbrock, Ackley\nSA · Rastrigin, Schwefel\nHC · QAP\n\nSur TSP, quatre méthodes partagent le rang 2.")
+card(slide, 9.35, 1.7, 3.25, 4.05, "Gagnants observés", "DE · Sphere\nGA · Rosenbrock, Ackley\nSA · Rastrigin, Schwefel\nHC · QAP\n\nSur TSP, quatre méthodes ont des médianes quasi identiques (rang moyen 2,5).")
 
 # 7. Landscape vs rank
 slide = add_base("Les corrélations suggèrent, elles ne prouvent pas")

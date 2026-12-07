@@ -75,16 +75,16 @@ Résultats calculés avec 10 répétitions et 5 000 évaluations par exécution.
 | Rastrigin | 5 | 3 | 1 | 2 | 4 |
 | Ackley | 5 | 4 | 2 | 1 | 3 |
 | Schwefel | 5 | 3 | 1 | 2 | 4 |
-| TSP-15 | 5 | 2 | 2 | 2 | 4 |
+| TSP-15 | 5 | 2.5 | 2.5 | 2.5 | 2.5 |
 | QAP-15 | 5 | 1 | 3 | 4 | 2 |
 
-Le gagnant varie selon le problème : DE domine Sphere, le GA Rosenbrock et Ackley, SA Rastrigin et Schwefel, et Hill Climbing QAP. Sur TSP, quatre méthodes partagent le rang 2 et obtiennent la même médiane, ce qui montre une limite de discrimination de cette instance et de ce budget. La recherche aléatoire est dernière partout ; sa corrélation de rang est donc indéfinie (rang constant).
+Le gagnant varie selon le problème : DE domine Sphere, le GA Rosenbrock et Ackley, SA Rastrigin et Schwefel, et Hill Climbing QAP. Sur TSP, HC, SA, GA et DE/Tabou ont des médianes pratiquement identiques (environ 312,999) ; la règle de tolérance leur attribue le rang moyen 2,5. Cela montre une limite de discrimination de cette instance et de ce budget. La recherche aléatoire est dernière partout ; sa corrélation de rang est donc indéfinie (rang constant).
 
 Parmi les corrélations définies, Spearman associe FDC au rang de SA (rho = 0,949, p = 0,0138) et de DE/Tabou (rho = -0,975, p = 0,0048), sur cinq problèmes continus seulement. Cela ne suffit pas à établir une règle de prédiction : l'échantillon est minuscule, les indicateurs sont calculés une seule fois par instance, et les p-values ne corrigent pas les comparaisons multiples. Voir les CSV et figures dans `results/`.
 
 ## Protocole et interprétation
 
-Les fonctions continues sont en dimension 10. Les algorithmes reçoivent le même nombre maximal d'appels à la fonction objectif, et chaque répétition utilise une graine enregistrée dans `results_runs.csv`. Les rangs sont calculés à partir des médianes par problème (rang 1 = meilleure fitness, objectif de minimisation).
+Les fonctions continues sont en dimension 10. Les algorithmes reçoivent le même nombre maximal d'appels à la fonction objectif, et chaque répétition utilise une graine enregistrée dans `results_runs.csv`. Les rangs sont calculés à partir des médianes par problème (rang 1 = meilleure fitness, objectif de minimisation). Les quasi-égalités sont détectées avec np.isclose (rtol = 1e-12, atol = 1e-12) et reçoivent un rang moyen.
 
 Les corrélations sont calculées entre l'indicateur d'un problème et le rang de chaque méthode sur les problèmes disponibles. Il n'y a que sept problèmes (et cinq valeurs définies pour FDC) : ces corrélations sont exploratoires, sensibles à chaque instance et ne suffisent pas à établir une règle générale de sélection d'algorithme. Les p-values sont fournies comme repères, sans prétendre corriger les comparaisons multiples ni remplacer une validation sur davantage d'instances.
 

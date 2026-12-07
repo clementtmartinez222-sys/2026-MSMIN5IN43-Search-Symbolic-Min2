@@ -17,10 +17,10 @@ Rangs calculés à partir des médianes de fitness (1 = meilleur, égalités en 
 | Rastrigin | 5 | 3 | 1 | 2 | 4 |
 | Ackley | 5 | 4 | 2 | 1 | 3 |
 | Schwefel | 5 | 3 | 1 | 2 | 4 |
-| TSP-15 | 5 | 2 | 2 | 2 | 4 |
+| TSP-15 | 5 | 2.5 | 2.5 | 2.5 | 2.5 |
 | QAP-15 | 5 | 1 | 3 | 4 | 2 |
 
-Le rang gagnant change : DE sur Sphere, GA sur Rosenbrock et Ackley, SA sur Rastrigin et Schwefel, HC sur QAP. Pour TSP, quatre stratégies ont la même médiane et partagent le rang 2.
+Le rang gagnant change : DE sur Sphere, GA sur Rosenbrock et Ackley, SA sur Rastrigin et Schwefel, HC sur QAP. Pour TSP, HC, SA, GA et DE/Tabou ont des médianes pratiquement identiques (environ 312,999) et partagent le rang moyen 2,5 après application de la tolérance de classement (rtol = 1e-12, atol = 1e-12).
 
 Les corrélations de Spearman marquantes sont FDC–rang SA : rho = 0,949 (p = 0,0138) et FDC–rang DE/Tabou : rho = -0,975 (p = 0,0048), calculées sur les cinq fonctions continues. RS a un rang constant (dernier sur les sept problèmes), donc sa corrélation est indéfinie. Les autres associations ne sont pas nettes dans ce petit échantillon.
 
